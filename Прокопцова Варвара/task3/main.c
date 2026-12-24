@@ -1,11 +1,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+
+#ifdef _WIN32
 #include <windows.h>
+#endif
 
 int main() {
+#ifdef _WIN32
     SetConsoleOutputCP(65001);
     SetConsoleCP(65001);
+#endif
 
     int n;
     printf("Введите длину числа n (от 2 до 5): ");
@@ -19,18 +24,17 @@ int main() {
     srand((unsigned int)time(NULL));
     int secret[5];
 
-    // Загадываем n неповторяющихся цифр
     for (int i = 0; i < n; i++) {
         int d, repeat;
         do {
             repeat = 0;
             d = rand() % 10;
             if (i == 0 && d == 0) {
-                repeat = 1; // Первая цифра не ноль
+                repeat = 1;
             }
             for (int j = 0; j < i; j++) {
                 if (secret[j] == d) {
-                    repeat = 1; // Такая цифра уже была
+                    repeat = 1;
                 }
             }
         } while (repeat == 1);
@@ -45,10 +49,9 @@ int main() {
 
     while (bulls < n) {
         int num;
-        printf("\nВведите %d-значное число: ", n);
+        printf("\n Введите %d-значное число: ", n);
         scanf("%d", &num);
 
-        // Разбиваем введенное число на цифры справа налево
         int guess[5];
         int temp = num;
         int digits = 0;
@@ -69,7 +72,6 @@ int main() {
             temp = temp / 10;
         }
 
-        // Проверяем, нет ли одинаковых цифр в числе игрока
         int has_duplicates = 0;
         for (int i = 0; i < n; i++) {
             for (int j = i + 1; j < n; j++) {
@@ -88,7 +90,6 @@ int main() {
         bulls = 0;
         int cows = 0;
 
-        // Считаем быков и коров
         for (int i = 0; i < n; i++) {
             if (guess[i] == secret[i]) {
                 bulls++;
