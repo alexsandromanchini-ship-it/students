@@ -1,14 +1,18 @@
 #include <stdio.h>
 #include <string.h>
+
+#ifdef _WIN32
 #include <windows.h>
+#endif
 
 #define N 6
 
 int main() {
+#ifdef _WIN32
     SetConsoleOutputCP(65001);
     SetConsoleCP(65001);
+#endif
 
-    // База товаров в виде обычных массивов
     char barcodes[N][5] = {"1001", "1002", "1003", "1004", "1005", "1006"};
     char names[N][40] = {
         "Молоко 1л",
@@ -21,8 +25,8 @@ int main() {
     int prices[N] = {90, 50, 320, 650, 110, 140};
     int discounts[N] = {10, 5, 15, 20, 25, 8};
 
-    int count[N] = {0}; // Сколько штук каждого товара добавили в чек
-    int current = -1;   // Индекс последнего отсканированного товара
+    int count[N] = {0};
+    int current = -1;
     int choice;
 
     while (1) {
