@@ -1,13 +1,19 @@
 #include <stdio.h>
 #include <math.h>
-#include <windows.h>
 
-// Указатели на функции: для ряда Тейлора и для эталонной функции из math.h
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
+
 typedef double (*TaylorFunc)(double x, int n_max, double eps, int *count);
 typedef double (*RefFunc)(double x);
 
-// 1. sin(x) = x - x^3/3! + x^5/5! - ...
 double taylor_sin(double x, int n_max, double eps, int *count) {
+    x = fmod(x, 2.0 * M_PI);
     double term = x;
     double sum = 0.0;
     int n = 0;
@@ -21,8 +27,8 @@ double taylor_sin(double x, int n_max, double eps, int *count) {
     return sum;
 }
 
-// 2. cos(x) = 1 - x^2/2! + x^4/4! - ...
 double taylor_cos(double x, int n_max, double eps, int *count) {
+    x = fmod(x, 2.0 * M_PI);
     double term = 1.0;
     double sum = 0.0;
     int n = 0;
@@ -36,7 +42,6 @@ double taylor_cos(double x, int n_max, double eps, int *count) {
     return sum;
 }
 
-// 3. exp(x) = 1 + x/1! + x^2/2! + ...
 double taylor_exp(double x, int n_max, double eps, int *count) {
     double term = 1.0;
     double sum = 0.0;
@@ -51,7 +56,6 @@ double taylor_exp(double x, int n_max, double eps, int *count) {
     return sum;
 }
 
-// 4. ch(x) = 1 + x^2/2! + x^4/4! + ... (гиперболический косинус)
 double taylor_ch(double x, int n_max, double eps, int *count) {
     double term = 1.0;
     double sum = 0.0;
@@ -66,7 +70,6 @@ double taylor_ch(double x, int n_max, double eps, int *count) {
     return sum;
 }
 
-// Выбор пары указателей на функции по номеру из меню
 void select_function(int choice, TaylorFunc *t_func, RefFunc *r_func) {
     if (choice == 1) {
         *t_func = taylor_sin;
@@ -83,7 +86,6 @@ void select_function(int choice, TaylorFunc *t_func, RefFunc *r_func) {
     }
 }
 
-// Режим 1: однократный расчет
 void run_single_mode(TaylorFunc t_func, RefFunc r_func) {
     double x, eps;
     int n_max, count = 0;
@@ -111,7 +113,6 @@ void run_single_mode(TaylorFunc t_func, RefFunc r_func) {
     printf("Вычислено слагаемых:    %d\n", count);
 }
 
-// Режим 2: серийный эксперимент
 void run_series_mode(TaylorFunc t_func, RefFunc r_func) {
     double x;
     int n_max;
@@ -133,7 +134,6 @@ void run_series_mode(TaylorFunc t_func, RefFunc r_func) {
 
     for (int k = 1; k <= n_max; k++) {
         int count = 0;
-        // Передаем eps = 0.0, чтобы ряд считался строго до k слагаемых
         double approx_val = t_func(x, k, 0.0, &count);
         double diff = fabs(ref_val - approx_val);
         printf("%-12d | %-18.10lf | %-18.10lf\n", k, approx_val, diff);
@@ -142,8 +142,10 @@ void run_series_mode(TaylorFunc t_func, RefFunc r_func) {
 }
 
 int main() {
+#ifdef _WIN32
     SetConsoleOutputCP(65001);
     SetConsoleCP(65001);
+#endif
 
     int mode, f_choice;
     TaylorFunc t_func = NULL;
