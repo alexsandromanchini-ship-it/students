@@ -1,11 +1,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+
+#ifdef _WIN32
 #include <windows.h>
+#endif
 
 int main() {
+#ifdef _WIN32
     SetConsoleOutputCP(65001);
     SetConsoleCP(65001);
+#endif
 
     int mode;
     printf("Выберите режим игры:\n");
@@ -15,7 +20,6 @@ int main() {
     scanf("%d", &mode);
 
     if (mode == 1) {
-        // Режим 1: угадывает пользователь
         srand((unsigned int)time(NULL));
         int secret = rand() % 1000 + 1;
         int guess = 0;
@@ -38,7 +42,6 @@ int main() {
         }
 
     } else if (mode == 2) {
-        // Режим 2: угадывает программа (бинарный поиск)
         int user_secret;
         printf("\n Загадайте и введите число от 1 до 1000: ");
         scanf("%d", &user_secret);
@@ -64,11 +67,11 @@ int main() {
                 break;
             }
 
-            int guess = low + (high - low) / 2;  // Бинарный поиск, на каждом шаге отбрасываем половину чисел
+            int guess = low + (high - low) / 2;
             attempts++;
 
             printf("Попытка #%d. Это число %d? (>, <, =): ", attempts, guess);
-            scanf(" %c", &answer); // Пробел перед %c нужен, чтобы пропустить нажатие Enter
+            scanf(" %c", &answer);
 
             if (answer == '>') {
                 low = guess + 1;
@@ -78,7 +81,7 @@ int main() {
                 printf("Программа угадала число %d! Количество попыток: %d\n", guess, attempts);
             } else {
                 printf("Пожалуйста, введите только один из символов: >, < или =\n");
-                attempts--; // Не засчитываем некорректный ввод за попытку
+                attempts--;
             }
         }
 
