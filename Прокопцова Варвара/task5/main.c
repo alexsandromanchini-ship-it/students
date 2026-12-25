@@ -2,7 +2,13 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+
+#ifdef _WIN32
 #include <windows.h>
+#else
+#include <dirent.h>
+#include <sys/stat.h>
+#endif
 
 #define MAX_FILES 1000
 #define MAX_LEN 260
@@ -13,6 +19,7 @@ struct FileInfo {
 };
 
 int get_files(char dir[], struct FileInfo files[]) {
+#ifdef _WIN32
     char path[MAX_LEN];
     strcpy(path, dir);
     strcat(path, "\\*");
@@ -37,6 +44,32 @@ int get_files(char dir[], struct FileInfo files[]) {
 
     FindClose(h);
     return count;
+#else
+    DIR *d = opendir(dir);
+    if (!d) {
+        return -1;
+    }
+
+    struct dirent *entry;
+    struct stat st;
+    char full_path[MAX_LEN * 2];
+    int count = 0;
+
+    while ((entry = readdir(d)) != NULL) {
+        snprintf(full_path, sizeof(full_path), "%s/%s", dir, entry->d_name);
+        if (stat(full_path, &st) == 0 && S_ISREG(st.st_mode)) {
+            if (count < MAX_FILES) {
+                strncpy(files[count].name, entry->d_name, MAX_LEN - 1);
+                files[count].name[MAX_LEN - 1] = '\0';
+                files[count].size = (long long)st.st_size;
+                count++;
+            }
+        }
+    }
+
+    closedir(d);
+    return count;
+#endif
 }
 
 void copy_list(struct FileInfo to[], struct FileInfo from[], int n) {
@@ -58,7 +91,6 @@ void show_files(struct FileInfo files[], int n) {
     printf("-----------------------------------------------------\n");
 }
 
-// Сортировка пузырьком
 void bubble_sort(struct FileInfo a[], int n, int asc) {
     for (int i = 0; i < n - 1; i++) {
         for (int j = 0; j < n - i - 1; j++) {
@@ -75,7 +107,6 @@ void bubble_sort(struct FileInfo a[], int n, int asc) {
     }
 }
 
-// Сортировка выбором
 void selection_sort(struct FileInfo a[], int n, int asc) {
     for (int i = 0; i < n - 1; i++) {
         int idx = i;
@@ -91,7 +122,6 @@ void selection_sort(struct FileInfo a[], int n, int asc) {
     }
 }
 
-// Сортировка вставками
 void insertion_sort(struct FileInfo a[], int n, int asc) {
     for (int i = 1; i < n; i++) {
         struct FileInfo key = a[i];
@@ -104,7 +134,6 @@ void insertion_sort(struct FileInfo a[], int n, int asc) {
     }
 }
 
-// Быстрая сортировка
 void quick_sort(struct FileInfo a[], int left, int right, int asc) {
     if (left >= right) return;
 
@@ -135,8 +164,10 @@ void quick_sort(struct FileInfo a[], int left, int right, int asc) {
 }
 
 int main() {
+#ifdef _WIN32
     SetConsoleOutputCP(65001);
     SetConsoleCP(65001);
+#endif
 
     char dir[MAX_LEN];
     struct FileInfo raw_files[MAX_FILES];
@@ -146,7 +177,7 @@ int main() {
     int cmd;
 
     while (1) {
-        printf("\n ФАЙЛОВЫЙ МЕНЕДЖЕР\n");
+        printf("\n ФАЙЛОВЫЙ МЕНЕДЖЕР \n");
         if (loaded) {
             printf("Папка: %s (файлов: %d)\n", dir, n);
         } else {
@@ -165,7 +196,7 @@ int main() {
             printf("Путь до папки: ");
             fgets(dir, MAX_LEN, stdin);
             int len = strlen(dir);
-            if (len > 0 && dir[len - 1] == '\n') {
+            if (len > 0 && (dir[len - 1] == '\n' || dir[len - 1] == '\r')) {
                 dir[len - 1] = '\0';
             }
 
